@@ -1,11 +1,17 @@
 import {
   Body,
+  ConflictException,
   Controller,
+  Delete,
   InternalServerErrorException,
+  NotFoundException,
+  Param,
   Post,
   Version,
 } from '@nestjs/common';
 
+import { RecordInUseException } from '@/shared/exceptions/record-in-use.exception';
+import { RecordNotFoundException } from '@/shared/exceptions/record-not-found.exception';
 import { ZodValidationPipe } from '@/shared/pipes/zod-validation.pipe';
 
 import {
@@ -32,6 +38,33 @@ export class ProductController {
       };
     } catch (error) {
       console.log(error);
+      throw new InternalServerErrorException({
+        error: {
+          details: error as Error,
+        },
+      });
+    }
+  }
+
+  @Delete(':id')
+  @Version('1')
+  public async deleteProduct(@Param('id') id: string) {
+    try {
+      const record = await this.service.delete(id);
+
+      return {
+        details: record,
+        message: 'Product deleted successfully',
+      };
+    } catch (error) {
+      if (error instanceof RecordNotFoundException) {
+        throw new NotFoundException(error.message);
+      }
+
+      if (error instanceof RecordInUseException) {
+        throw new ConflictException(error.message);
+      }
+
       throw new InternalServerErrorException({
         error: {
           details: error as Error,
