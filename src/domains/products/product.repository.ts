@@ -1,7 +1,10 @@
+import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/shared/infrastructure/database/prisma.service';
 
+import { UpdateProductDTO } from './dtos/input/update-product.dto';
 import { Product } from './product';
 import { RecordInUseException } from '@/shared/exceptions/record-in-use.exception';
 import { RecordNotFoundException } from '@/shared/exceptions/record-not-found.exception';
@@ -35,6 +38,32 @@ export class ProductRepository {
     }
 
     return Product.restore(record);
+  }
+
+  public async update(id: string, input: UpdateProductDTO) {
+    try {
+      const record = await this.prisma.instance().product.update({
+        where: {
+          id,
+        },
+        data: {
+          id: randomUUID(),
+          name: input.name,
+          price: input.price,
+        },
+      });
+
+      return Product.restore(record);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new RecordNotFoundException(`Product with id ${id} not found`);
+      }
+
+      throw error;
+    }
   }
 
   public async delete(id: string) {

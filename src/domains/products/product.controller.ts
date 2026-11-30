@@ -7,6 +7,7 @@ import {
   NotFoundException,
   Param,
   Post,
+  Put,
   Version,
 } from '@nestjs/common';
 
@@ -18,6 +19,10 @@ import {
   createProductSchema,
   type CreateProductDTO,
 } from './dtos/input/create-product.dto';
+import {
+  updateProductSchema,
+  type UpdateProductDTO,
+} from './dtos/input/update-product.dto';
 import { ProductService } from './product.service';
 
 @Controller('products')
@@ -38,6 +43,32 @@ export class ProductController {
       };
     } catch (error) {
       console.log(error);
+      throw new InternalServerErrorException({
+        error: {
+          details: error as Error,
+        },
+      });
+    }
+  }
+
+  @Put(':id')
+  @Version('1')
+  public async updateProduct(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateProductSchema)) body: UpdateProductDTO,
+  ) {
+    try {
+      const record = await this.service.update(id, body);
+
+      return {
+        details: record,
+        message: 'Product updated successfully',
+      };
+    } catch (error) {
+      if (error instanceof RecordNotFoundException) {
+        throw new NotFoundException(error.message);
+      }
+
       throw new InternalServerErrorException({
         error: {
           details: error as Error,

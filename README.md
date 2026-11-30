@@ -48,6 +48,14 @@ http post http://localhost:8080/api/v1/orders userId=USER_ID
 http post http://localhost:8080/api/v1/products name="Macbook M3 Pro" price:=123.45
 ```
 
+### Update a product
+
+Returns `404` if the product does not exist.
+
+```bash
+http put http://localhost:8080/api/v1/products/PRODUCT_ID name="Macbook M4 Pro" price:=234.56
+```
+
 ### Delete a product
 
 Returns `404` if the product does not exist and `409` if it belongs to any order.
