@@ -48,6 +48,13 @@ http post http://localhost:8080/api/v1/orders userId=USER_ID
 http post http://localhost:8080/api/v1/products name="Macbook M3 Pro" price:=123.45
 ```
 
+### Delete a product
+
+Returns `404` if the product does not exist and `409` if it belongs to any order.
+
+```bash
+http delete http://localhost:8080/api/v1/products/PRODUCT_ID
+```
 
 ### Create a new user
 

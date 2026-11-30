@@ -18,4 +18,8 @@ export class ProductService {
 
     return record;
   }
+
+  public async delete(id: string) {
+    return await this.repository.delete(id);
+  }
 }
